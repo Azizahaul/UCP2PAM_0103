@@ -1,4 +1,4 @@
-package com.example.ternakku.data.remote
+package com.example.ternakku.remote
 
 import com.example.ternakku.local.SessionManager
 import kotlinx.coroutines.runBlocking
