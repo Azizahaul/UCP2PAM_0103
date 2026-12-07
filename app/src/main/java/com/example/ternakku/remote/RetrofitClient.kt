@@ -10,8 +10,7 @@ import java.util.concurrent.TimeUnit
 object RetrofitClient {
     // 10.0.2.2 adalah alamat khusus Android Emulator untuk mengakses localhost laptop
     // Jika nanti dijalankan di HP fisik, ganti 10.0.2.2 dengan IP Wi-Fi laptop kamu
-    private const val BASE_URL = "http://10.0.2.2:3000/api/v1/"
-
+    private const val BASE_URL = "http://192.168.100.12:3000/api/v1/"
     fun createApiService(sessionManager: SessionManager): ApiService {
         val loggingInterceptor = HttpLoggingInterceptor().apply {
             level = HttpLoggingInterceptor.Level.BODY

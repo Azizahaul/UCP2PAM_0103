@@ -1,6 +1,5 @@
 package com.example.ternakku.data.model
 
-
 import com.google.gson.annotations.SerializedName
 
 data class LoginRequest(
@@ -28,7 +27,7 @@ data class LoginResponse(
 
 data class RegisterResponse(
     @SerializedName("message") val message: String,
-    @SerializedName("com/example/ternakku/local/data") val data: UserData? = null
+    @SerializedName("data") val data: UserData? = null
 )
 
 data class ValidationErrorItem(

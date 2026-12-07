@@ -14,7 +14,7 @@ class HewanRepository(
         return try {
             val response = apiService.getAllHewan()
             if (response.isSuccessful && response.body() != null) {
-                Result.success(response.body()!!.data)
+                Result.success(response.body()!!.data.orEmpty())
             } else {
                 val errorMsg = parseErrorMessage(
                     response.code(),
