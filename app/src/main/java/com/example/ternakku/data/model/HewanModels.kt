@@ -24,13 +24,13 @@ data class HewanRequest(
 data class HewanListResponse(
     @SerializedName("success") val success: Boolean,
     @SerializedName("message") val message: String,
-    @SerializedName("data") val data: List<Hewan> = emptyList()
+    @SerializedName("com/example/ternakku/local/data") val data: List<Hewan> = emptyList()
 )
 
 data class HewanDetailResponse(
     @SerializedName("success") val success: Boolean,
     @SerializedName("message") val message: String,
-    @SerializedName("data") val data: Hewan? = null
+    @SerializedName("com/example/ternakku/local/data") val data: Hewan? = null
 )
 
 data class DeleteResponse(

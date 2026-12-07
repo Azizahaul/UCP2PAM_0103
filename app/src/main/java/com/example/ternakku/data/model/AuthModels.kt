@@ -28,7 +28,7 @@ data class LoginResponse(
 
 data class RegisterResponse(
     @SerializedName("message") val message: String,
-    @SerializedName("data") val data: UserData? = null
+    @SerializedName("com/example/ternakku/local/data") val data: UserData? = null
 )
 
 data class ValidationErrorItem(
