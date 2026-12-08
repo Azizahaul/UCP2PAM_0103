@@ -1,6 +1,7 @@
 package com.example.ternakku.screen
 
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -52,22 +53,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.ternakku.R
 import com.example.ternakku.data.model.Hewan
-import com.example.ternakku.ui.theme.CardWhite
 import com.example.ternakku.ui.theme.DangerRed
 import com.example.ternakku.ui.theme.DangerRedSoft
 import com.example.ternakku.ui.theme.FarmGreen
 import com.example.ternakku.ui.theme.FarmGreenDark
 import com.example.ternakku.ui.theme.FarmGreenSoft
-import com.example.ternakku.ui.theme.SkyBlueBottom
-import com.example.ternakku.ui.theme.SkyBlueTop
-import com.example.ternakku.ui.theme.SoftBackground
 import com.example.ternakku.ui.theme.TextDark
 import com.example.ternakku.ui.theme.TextMuted
 import com.example.ternakku.ui.theme.WarmOrange
@@ -120,39 +117,40 @@ fun HomeScreen(
         )
     }
 
-    Scaffold(
-        containerColor = SoftBackground,
-        floatingActionButton = {
-            FloatingActionButton(
-                onClick = onAddClick,
-                containerColor = WarmOrange,
-                contentColor = Color.White,
-                shape = CircleShape
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Add,
-                    contentDescription = "Tambah Hewan"
-                )
-            }
-        }
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(bottom = innerPadding.calculateBottomPadding())
-        ) {
-            // Hero Header dengan ilustrasi peternakan & 2 kartu statistik melayang
-            Box(modifier = Modifier.fillMaxWidth()) {
-                FarmHeroBanner(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(215.dp)
-                )
+    Box(modifier = Modifier.fillMaxSize()) {
+        // Background khusus HomeScreen
+        Image(
+            painter = painterResource(id = R.drawable.bg_home),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
+        )
 
+        Scaffold(
+            containerColor = Color.Transparent,
+            floatingActionButton = {
+                FloatingActionButton(
+                    onClick = onAddClick,
+                    containerColor = WarmOrange,
+                    contentColor = Color.White,
+                    shape = CircleShape
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Add,
+                        contentDescription = "Tambah Hewan"
+                    )
+                }
+            }
+        ) { innerPadding ->
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .statusBarsPadding()
+                    .padding(bottom = innerPadding.calculateBottomPadding())
+            ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .statusBarsPadding()
                         .padding(horizontal = 20.dp, vertical = 14.dp)
                 ) {
                     Row(
@@ -163,14 +161,15 @@ fun HomeScreen(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Surface(
                                 shape = CircleShape,
-                                color = Color.White.copy(alpha = 0.25f),
+                                color = Color.White.copy(alpha = 0.78f),
+                                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.9f)),
                                 modifier = Modifier.size(44.dp)
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Icon(
                                         imageVector = Icons.Default.Person,
                                         contentDescription = "Profil",
-                                        tint = Color.White
+                                        tint = WarmOrange
                                     )
                                 }
                             }
@@ -181,13 +180,13 @@ fun HomeScreen(
                                 Text(
                                     text = "Halo, Selamat Datang",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = Color.White.copy(alpha = 0.9f)
+                                    color = TextDark.copy(alpha = 0.8f)
                                 )
                                 Text(
                                     text = username.ifBlank { "Peternak" },
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color.White
+                                    color = TextDark
                                 )
                             }
                         }
@@ -195,8 +194,8 @@ fun HomeScreen(
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Surface(
                                 shape = CircleShape,
-                                color = Color.White,
-                                shadowElevation = 2.dp,
+                                color = Color.White.copy(alpha = 0.78f),
+                                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.9f)),
                                 modifier = Modifier.size(40.dp)
                             ) {
                                 IconButton(onClick = { hewanViewModel.loadAllHewan() }) {
@@ -211,8 +210,8 @@ fun HomeScreen(
 
                             Surface(
                                 shape = RoundedCornerShape(20.dp),
-                                color = Color.White,
-                                shadowElevation = 2.dp,
+                                color = Color.White.copy(alpha = 0.78f),
+                                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.9f)),
                                 modifier = Modifier
                                     .height(40.dp)
                                     .clickable { showLogoutDialog = true }
@@ -232,9 +231,9 @@ fun HomeScreen(
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(68.dp))
+                    Spacer(modifier = Modifier.height(18.dp))
 
-                    // 2 Kartu Ringkasan Melayang
+                    // 2 Kartu Ringkasan Semi-Transparan (Glass)
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         modifier = Modifier.fillMaxWidth()
@@ -255,224 +254,178 @@ fun HomeScreen(
                         )
                     }
                 }
-            }
 
-            Spacer(modifier = Modifier.height(14.dp))
+                Spacer(modifier = Modifier.height(4.dp))
 
-            // Kolom Pencarian
-            OutlinedTextField(
-                value = uiState.searchQuery,
-                onValueChange = { hewanViewModel.onSearchQueryChange(it) },
-                placeholder = { Text("Cari nama atau jenis hewan...", color = TextMuted) },
-                leadingIcon = {
-                    Icon(
-                        imageVector = Icons.Default.Search,
-                        contentDescription = "Cari",
-                        tint = TextMuted
+                // Kolom Pencarian Semi-Transparan
+                OutlinedTextField(
+                    value = uiState.searchQuery,
+                    onValueChange = { hewanViewModel.onSearchQueryChange(it) },
+                    placeholder = { Text("Cari nama atau jenis hewan...", color = TextMuted) },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Default.Search,
+                            contentDescription = "Cari",
+                            tint = TextMuted
+                        )
+                    },
+                    trailingIcon = {
+                        if (uiState.searchQuery.isNotEmpty()) {
+                            IconButton(onClick = { hewanViewModel.onSearchQueryChange("") }) {
+                                Icon(
+                                    imageVector = Icons.Default.Close,
+                                    contentDescription = "Hapus pencarian",
+                                    tint = TextMuted
+                                )
+                            }
+                        }
+                    },
+                    singleLine = true,
+                    shape = RoundedCornerShape(18.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedContainerColor = Color.White.copy(alpha = 0.85f),
+                        unfocusedContainerColor = Color.White.copy(alpha = 0.72f),
+                        focusedBorderColor = WarmOrange,
+                        unfocusedBorderColor = Color.White.copy(alpha = 0.9f),
+                        focusedTextColor = TextDark,
+                        unfocusedTextColor = TextDark
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp)
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                // Filter Pill Semi-Transparan
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp)
+                ) {
+                    val filterOptions = listOf(
+                        "semua" to "Semua",
+                        "tersedia" to "Tersedia",
+                        "terjual" to "Terjual"
                     )
-                },
-                trailingIcon = {
-                    if (uiState.searchQuery.isNotEmpty()) {
-                        IconButton(onClick = { hewanViewModel.onSearchQueryChange("") }) {
-                            Icon(
-                                imageVector = Icons.Default.Close,
-                                contentDescription = "Hapus pencarian",
-                                tint = TextMuted
+                    filterOptions.forEach { (key, label) ->
+                        val isSelected = uiState.selectedStatusFilter == key
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = if (isSelected) WarmOrange else Color.White.copy(alpha = 0.72f),
+                            border = if (isSelected) null else BorderStroke(1.dp, Color.White.copy(alpha = 0.9f)),
+                            modifier = Modifier.clickable { hewanViewModel.onStatusFilterChange(key) }
+                        ) {
+                            Text(
+                                text = label,
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                color = if (isSelected) Color.White else TextDark.copy(alpha = 0.75f),
+                                modifier = Modifier.padding(horizontal = 18.dp, vertical = 9.dp)
                             )
                         }
                     }
-                },
-                singleLine = true,
-                shape = RoundedCornerShape(16.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = CardWhite,
-                    unfocusedContainerColor = CardWhite,
-                    focusedBorderColor = WarmOrange,
-                    unfocusedBorderColor = Color.Transparent
-                ),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp)
-            )
+                }
 
-            Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(14.dp))
 
-            // Filter Pill
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp)
-            ) {
-                val filterOptions = listOf(
-                    "semua" to "Semua",
-                    "tersedia" to "Tersedia",
-                    "terjual" to "Terjual"
+                Text(
+                    text = "Katalog Ternak",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = TextDark,
+                    modifier = Modifier.padding(horizontal = 20.dp)
                 )
-                filterOptions.forEach { (key, label) ->
-                    val isSelected = uiState.selectedStatusFilter == key
-                    Surface(
-                        shape = RoundedCornerShape(50),
-                        color = if (isSelected) WarmOrange else CardWhite,
-                        shadowElevation = if (isSelected) 2.dp else 0.dp,
-                        modifier = Modifier.clickable { hewanViewModel.onStatusFilterChange(key) }
-                    ) {
-                        Text(
-                            text = label,
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                            color = if (isSelected) Color.White else TextMuted,
-                            modifier = Modifier.padding(horizontal = 18.dp, vertical = 9.dp)
-                        )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                when {
+                    uiState.isLoading -> {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CircularProgressIndicator(color = WarmOrange)
+                        }
                     }
-                }
-            }
 
-            Spacer(modifier = Modifier.height(14.dp))
-
-            Text(
-                text = "Katalog Ternak",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = TextDark,
-                modifier = Modifier.padding(horizontal = 20.dp)
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            when {
-                uiState.isLoading -> {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        CircularProgressIndicator(color = WarmOrange)
+                    uiState.errorMessage != null -> {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(24.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(
+                                    text = uiState.errorMessage ?: "Terjadi kesalahan",
+                                    color = DangerRed,
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+                                Spacer(modifier = Modifier.height(12.dp))
+                                Button(
+                                    onClick = { hewanViewModel.loadAllHewan() },
+                                    colors = ButtonDefaults.buttonColors(containerColor = WarmOrange),
+                                    shape = RoundedCornerShape(50)
+                                ) {
+                                    Text("Coba Lagi")
+                                }
+                            }
+                        }
                     }
-                }
 
-                uiState.errorMessage != null -> {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(24.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(
-                                text = uiState.errorMessage ?: "Terjadi kesalahan",
-                                color = DangerRed,
-                                style = MaterialTheme.typography.bodyMedium
-                            )
-                            Spacer(modifier = Modifier.height(12.dp))
-                            Button(
-                                onClick = { hewanViewModel.loadAllHewan() },
-                                colors = ButtonDefaults.buttonColors(containerColor = WarmOrange),
-                                shape = RoundedCornerShape(50)
+                    uiState.filteredList.isEmpty() -> {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(24.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Surface(
+                                shape = RoundedCornerShape(18.dp),
+                                color = Color.White.copy(alpha = 0.78f),
+                                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.9f))
                             ) {
-                                Text("Coba Lagi")
+                                Text(
+                                    text = if (uiState.hewanList.isEmpty()) {
+                                        "Belum ada data hewan. Tekan tombol + untuk menambah."
+                                    } else {
+                                        "Data hewan tidak ditemukan."
+                                    },
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = TextDark.copy(alpha = 0.75f),
+                                    modifier = Modifier.padding(horizontal = 18.dp, vertical = 14.dp)
+                                )
+                            }
+                        }
+                    }
+
+                    else -> {
+                        LazyColumn(
+                            contentPadding = PaddingValues(
+                                start = 20.dp,
+                                end = 20.dp,
+                                top = 4.dp,
+                                bottom = 88.dp
+                            ),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                            modifier = Modifier.fillMaxSize()
+                        ) {
+                            items(
+                                items = uiState.filteredList,
+                                key = { it.id }
+                            ) { hewan ->
+                                HewanItemCard(
+                                    hewan = hewan,
+                                    onClick = { onHewanClick(hewan.id) }
+                                )
                             }
                         }
                     }
                 }
-
-                uiState.filteredList.isEmpty() -> {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(24.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = if (uiState.hewanList.isEmpty()) {
-                                "Belum ada data hewan. Tekan tombol + untuk menambah."
-                            } else {
-                                "Data hewan tidak ditemukan."
-                            },
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = TextMuted
-                        )
-                    }
-                }
-
-                else -> {
-                    LazyColumn(
-                        contentPadding = PaddingValues(
-                            start = 20.dp,
-                            end = 20.dp,
-                            top = 4.dp,
-                            bottom = 88.dp
-                        ),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                        modifier = Modifier.fillMaxSize()
-                    ) {
-                        items(
-                            items = uiState.filteredList,
-                            key = { it.id }
-                        ) { hewan ->
-                            HewanItemCard(
-                                hewan = hewan,
-                                onClick = { onHewanClick(hewan.id) }
-                            )
-                        }
-                    }
-                }
             }
         }
-    }
-}
-
-@Composable
-private fun FarmHeroBanner(modifier: Modifier = Modifier) {
-    Canvas(modifier = modifier) {
-        val w = size.width
-        val h = size.height
-
-        // Gradien langit biru
-        drawRect(
-            brush = Brush.verticalGradient(
-                colors = listOf(SkyBlueTop, SkyBlueBottom)
-            )
-        )
-
-        // Matahari lembut
-        drawCircle(
-            color = Color(0xFFFFF59D).copy(alpha = 0.85f),
-            radius = h * 0.16f,
-            center = Offset(w * 0.82f, h * 0.34f)
-        )
-
-        // Awan lembut
-        drawCircle(
-            color = Color.White.copy(alpha = 0.35f),
-            radius = h * 0.14f,
-            center = Offset(w * 0.22f, h * 0.42f)
-        )
-        drawCircle(
-            color = Color.White.copy(alpha = 0.35f),
-            radius = h * 0.11f,
-            center = Offset(w * 0.32f, h * 0.45f)
-        )
-
-        // Bukit belakang
-        val backHill = Path().apply {
-            moveTo(0f, h * 0.78f)
-            quadraticTo(w * 0.30f, h * 0.56f, w * 0.65f, h * 0.72f)
-            quadraticTo(w * 0.85f, h * 0.80f, w, h * 0.68f)
-            lineTo(w, h)
-            lineTo(0f, h)
-            close()
-        }
-        drawPath(path = backHill, color = Color(0xFF66BB6A))
-
-        // Bukit depan
-        val frontHill = Path().apply {
-            moveTo(0f, h * 0.84f)
-            quadraticTo(w * 0.45f, h * 0.70f, w, h * 0.86f)
-            lineTo(w, h)
-            lineTo(0f, h)
-            close()
-        }
-        drawPath(path = frontHill, color = FarmGreenDark.copy(alpha = 0.85f))
     }
 }
 
@@ -485,9 +438,12 @@ private fun SummaryStatCard(
     modifier: Modifier = Modifier
 ) {
     Card(
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = CardWhite),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+        shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = Color.White.copy(alpha = 0.75f)
+        ),
+        border = BorderStroke(1.2.dp, Color.White.copy(alpha = 0.9f)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         modifier = modifier
     ) {
         Row(
@@ -499,7 +455,7 @@ private fun SummaryStatCard(
                 modifier = Modifier
                     .size(36.dp)
                     .clip(CircleShape)
-                    .background(badgeColor)
+                    .background(badgeColor.copy(alpha = 0.9f))
             ) {
                 Box(
                     modifier = Modifier
@@ -515,7 +471,7 @@ private fun SummaryStatCard(
                 Text(
                     text = title,
                     style = MaterialTheme.typography.labelMedium,
-                    color = TextMuted
+                    color = TextDark.copy(alpha = 0.65f)
                 )
                 Text(
                     text = value,
@@ -534,11 +490,15 @@ private fun HewanItemCard(
     onClick: () -> Unit
 ) {
     val isTersedia = hewan.status.equals("tersedia", ignoreCase = true)
+    val imageRes = getHewanImageRes(hewan.jenis)
 
     Card(
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = CardWhite),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = Color.White.copy(alpha = 0.75f)
+        ),
+        border = BorderStroke(1.2.dp, Color.White.copy(alpha = 0.9f)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
@@ -554,20 +514,33 @@ private fun HewanItemCard(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.weight(1f)
             ) {
-                // Badge inisial jenis hewan
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier
-                        .size(48.dp)
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(if (isTersedia) FarmGreenSoft else WarmOrangeLight)
-                ) {
-                    Text(
-                        text = hewan.jenis.take(1).uppercase(),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = if (isTersedia) FarmGreenDark else WarmOrange
+                if (imageRes != null) {
+                    Image(
+                        painter = painterResource(id = imageRes),
+                        contentDescription = hewan.jenis,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .size(54.dp)
+                            .clip(RoundedCornerShape(14.dp))
                     )
+                } else {
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .size(54.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(
+                                if (isTersedia) FarmGreenSoft.copy(alpha = 0.9f)
+                                else WarmOrangeLight.copy(alpha = 0.9f)
+                            )
+                    ) {
+                        Text(
+                            text = hewan.jenis.take(1).uppercase(),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = if (isTersedia) FarmGreenDark else WarmOrange
+                        )
+                    }
                 }
 
                 Spacer(modifier = Modifier.width(14.dp))
@@ -583,7 +556,7 @@ private fun HewanItemCard(
                     Text(
                         text = hewan.jenis,
                         style = MaterialTheme.typography.bodySmall,
-                        color = TextMuted
+                        color = TextDark.copy(alpha = 0.65f)
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
@@ -599,7 +572,7 @@ private fun HewanItemCard(
 
             Surface(
                 shape = RoundedCornerShape(50),
-                color = if (isTersedia) FarmGreenSoft else DangerRedSoft
+                color = if (isTersedia) FarmGreenSoft.copy(alpha = 0.92f) else DangerRedSoft.copy(alpha = 0.92f)
             ) {
                 Text(
                     text = if (isTersedia) "Tersedia" else "Terjual",
@@ -610,6 +583,16 @@ private fun HewanItemCard(
                 )
             }
         }
+    }
+}
+
+fun getHewanImageRes(jenis: String): Int? {
+    return when (jenis.trim().lowercase()) {
+        "sapi" -> R.drawable.img_sapi
+        "kambing" -> R.drawable.img_kambing
+        "domba" -> R.drawable.img_domba
+        "ayam" -> R.drawable.img_ayam
+        else -> null
     }
 }
 

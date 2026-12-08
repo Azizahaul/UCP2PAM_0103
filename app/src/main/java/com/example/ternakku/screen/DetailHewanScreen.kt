@@ -1,7 +1,8 @@
 package com.example.ternakku.screen
 
 import android.widget.Toast
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -48,19 +49,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.ternakku.R
 import com.example.ternakku.ui.theme.CardWhite
 import com.example.ternakku.ui.theme.DangerRed
 import com.example.ternakku.ui.theme.DangerRedSoft
 import com.example.ternakku.ui.theme.FarmGreenDark
 import com.example.ternakku.ui.theme.FarmGreenSoft
-import com.example.ternakku.ui.theme.SkyBlueBottom
-import com.example.ternakku.ui.theme.SkyBlueTop
 import com.example.ternakku.ui.theme.SoftBackground
 import com.example.ternakku.ui.theme.TextDark
 import com.example.ternakku.ui.theme.TextMuted
@@ -123,46 +123,32 @@ fun DetailHewanScreen(
         )
     }
 
-    Scaffold(containerColor = SoftBackground) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(bottom = innerPadding.calculateBottomPadding())
-        ) {
-            // Header Biru Langit dengan Tombol Kembali Bulat
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(160.dp)
-            ) {
-                Canvas(modifier = Modifier.fillMaxSize()) {
-                    val w = size.width
-                    val h = size.height
-                    drawRect(
-                        brush = Brush.verticalGradient(listOf(SkyBlueTop, SkyBlueBottom))
-                    )
-                    val hill = Path().apply {
-                        moveTo(0f, h * 0.78f)
-                        quadraticTo(w * 0.5f, h * 0.58f, w, h * 0.80f)
-                        lineTo(w, h)
-                        lineTo(0f, h)
-                        close()
-                    }
-                    drawPath(path = hill, color = Color(0xFF66BB6A))
-                }
+    Scaffold(containerColor = Color.Transparent) { innerPadding ->
+        Box(modifier = Modifier.fillMaxSize()) {
+            Image(
+                painter = painterResource(id = R.drawable.bg_detail_edit),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+            )
 
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .statusBarsPadding()
+                    .padding(bottom = innerPadding.calculateBottomPadding())
+            ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .statusBarsPadding()
                         .padding(horizontal = 20.dp, vertical = 14.dp)
                 ) {
                     Surface(
                         shape = CircleShape,
-                        color = Color.White,
-                        shadowElevation = 2.dp,
-                        modifier = Modifier.size(40.dp)
+                        color = Color.White.copy(alpha = 0.85f),
+                        border = BorderStroke(1.dp, Color.White),
+                        modifier = Modifier.size(42.dp)
                     ) {
                         IconButton(onClick = onNavigateBack) {
                             Icon(
@@ -179,215 +165,233 @@ fun DetailHewanScreen(
                         text = "Detail Hewan",
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White
+                        color = TextDark
                     )
                 }
-            }
 
-            when {
-                uiState.isLoading -> {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        CircularProgressIndicator(color = WarmOrange)
-                    }
-                }
-
-                hewan == null -> {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(24.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(
-                                text = uiState.errorMessage ?: "Data hewan tidak ditemukan",
-                                color = DangerRed,
-                                style = MaterialTheme.typography.bodyLarge
-                            )
-                            Spacer(modifier = Modifier.height(12.dp))
-                            Button(
-                                onClick = { hewanViewModel.loadHewanById(hewanId) },
-                                colors = ButtonDefaults.buttonColors(containerColor = WarmOrange),
-                                shape = RoundedCornerShape(50)
-                            ) {
-                                Text("Muat Ulang")
-                            }
-                        }
-                    }
-                }
-
-                else -> {
-                    val isTersedia = hewan.status.equals("tersedia", ignoreCase = true)
-
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(horizontal = 20.dp)
-                            .verticalScroll(rememberScrollState())
-                    ) {
-                        Spacer(modifier = Modifier.height(16.dp))
-
-                        if (uiState.errorMessage != null) {
-                            Card(
-                                modifier = Modifier.fillMaxWidth(),
-                                colors = CardDefaults.cardColors(containerColor = DangerRedSoft),
-                                shape = RoundedCornerShape(14.dp)
-                            ) {
-                                Text(
-                                    text = uiState.errorMessage ?: "",
-                                    color = DangerRed,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    modifier = Modifier.padding(14.dp)
-                                )
-                            }
-                            Spacer(modifier = Modifier.height(14.dp))
-                        }
-
-                        // Kartu Utama Harga & Status
-                        Card(
-                            shape = RoundedCornerShape(22.dp),
-                            colors = CardDefaults.cardColors(containerColor = CardWhite),
-                            elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
-                            modifier = Modifier.fillMaxWidth()
+                when {
+                    uiState.isLoading -> {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
                         ) {
-                            Column(modifier = Modifier.padding(20.dp)) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    modifier = Modifier.fillMaxWidth()
+                            CircularProgressIndicator(color = WarmOrange)
+                        }
+                    }
+
+                    hewan == null -> {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(24.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(
+                                    text = uiState.errorMessage ?: "Data hewan tidak ditemukan",
+                                    color = DangerRed,
+                                    style = MaterialTheme.typography.bodyLarge
+                                )
+                                Spacer(modifier = Modifier.height(12.dp))
+                                Button(
+                                    onClick = { hewanViewModel.loadHewanById(hewanId) },
+                                    colors = ButtonDefaults.buttonColors(containerColor = WarmOrange),
+                                    shape = RoundedCornerShape(50)
                                 ) {
+                                    Text("Muat Ulang")
+                                }
+                            }
+                        }
+                    }
+
+                    else -> {
+                        val isTersedia = hewan.status.equals("tersedia", ignoreCase = true)
+                        val imageRes = getHewanImageRes(hewan.jenis)
+
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(horizontal = 20.dp)
+                                .verticalScroll(rememberScrollState())
+                        ) {
+                            Spacer(modifier = Modifier.height(12.dp))
+
+                            if (uiState.errorMessage != null) {
+                                Card(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    colors = CardDefaults.cardColors(containerColor = DangerRedSoft),
+                                    shape = RoundedCornerShape(14.dp)
+                                ) {
+                                    Text(
+                                        text = uiState.errorMessage ?: "",
+                                        color = DangerRed,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        modifier = Modifier.padding(14.dp)
+                                    )
+                                }
+                                Spacer(modifier = Modifier.height(14.dp))
+                            }
+
+                            Card(
+                                shape = RoundedCornerShape(24.dp),
+                                colors = CardDefaults.cardColors(
+                                    containerColor = Color.White.copy(alpha = 0.82f)
+                                ),
+                                border = BorderStroke(1.2.dp, Color.White.copy(alpha = 0.95f)),
+                                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Column(modifier = Modifier.padding(20.dp)) {
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically,
-                                        modifier = Modifier.weight(1f)
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        modifier = Modifier.fillMaxWidth()
                                     ) {
-                                        Box(
-                                            contentAlignment = Alignment.Center,
-                                            modifier = Modifier
-                                                .size(46.dp)
-                                                .clip(RoundedCornerShape(14.dp))
-                                                .background(if (isTersedia) FarmGreenSoft else WarmOrangeLight)
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            modifier = Modifier.weight(1f)
+                                        ) {
+                                            if (imageRes != null) {
+                                                Image(
+                                                    painter = painterResource(id = imageRes),
+                                                    contentDescription = hewan.jenis,
+                                                    contentScale = ContentScale.Crop,
+                                                    modifier = Modifier
+                                                        .size(58.dp)
+                                                        .clip(RoundedCornerShape(16.dp))
+                                                )
+                                            } else {
+                                                Box(
+                                                    contentAlignment = Alignment.Center,
+                                                    modifier = Modifier
+                                                        .size(58.dp)
+                                                        .clip(RoundedCornerShape(16.dp))
+                                                        .background(if (isTersedia) FarmGreenSoft else WarmOrangeLight)
+                                                ) {
+                                                    Text(
+                                                        text = hewan.jenis.take(1).uppercase(),
+                                                        style = MaterialTheme.typography.titleMedium,
+                                                        fontWeight = FontWeight.Bold,
+                                                        color = if (isTersedia) FarmGreenDark else WarmOrange
+                                                    )
+                                                }
+                                            }
+
+                                            Spacer(modifier = Modifier.width(14.dp))
+
+                                            Column {
+                                                Text(
+                                                    text = hewan.nama,
+                                                    style = MaterialTheme.typography.titleLarge,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = TextDark
+                                                )
+                                                Text(
+                                                    text = "ID #${hewan.id}",
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    color = TextMuted
+                                                )
+                                            }
+                                        }
+
+                                        Surface(
+                                            shape = RoundedCornerShape(50),
+                                            color = if (isTersedia) FarmGreenSoft else DangerRedSoft
                                         ) {
                                             Text(
-                                                text = hewan.jenis.take(1).uppercase(),
-                                                style = MaterialTheme.typography.titleMedium,
-                                                fontWeight = FontWeight.Bold,
-                                                color = if (isTersedia) FarmGreenDark else WarmOrange
-                                            )
-                                        }
-                                        Spacer(modifier = Modifier.width(12.dp))
-                                        Column {
-                                            Text(
-                                                text = hewan.nama,
-                                                style = MaterialTheme.typography.titleLarge,
-                                                fontWeight = FontWeight.Bold,
-                                                color = TextDark
-                                            )
-                                            Text(
-                                                text = "ID #${hewan.id}",
+                                                text = if (isTersedia) "Tersedia" else "Terjual",
                                                 style = MaterialTheme.typography.labelMedium,
-                                                color = TextMuted
+                                                fontWeight = FontWeight.Bold,
+                                                color = if (isTersedia) FarmGreenDark else DangerRed,
+                                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                                             )
                                         }
                                     }
 
-                                    Surface(
-                                        shape = RoundedCornerShape(50),
-                                        color = if (isTersedia) FarmGreenSoft else DangerRedSoft
-                                    ) {
-                                        Text(
-                                            text = if (isTersedia) "Tersedia" else "Terjual",
-                                            style = MaterialTheme.typography.labelMedium,
-                                            fontWeight = FontWeight.Bold,
-                                            color = if (isTersedia) FarmGreenDark else DangerRed,
-                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                                    Spacer(modifier = Modifier.height(18.dp))
+
+                                    Text(
+                                        text = "Harga Jual",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = TextMuted
+                                    )
+                                    Text(
+                                        text = formatRupiah(hewan.harga),
+                                        style = MaterialTheme.typography.headlineMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = WarmOrange
+                                    )
+
+                                    Spacer(modifier = Modifier.height(16.dp))
+                                    HorizontalDivider(color = SoftBackground)
+                                    Spacer(modifier = Modifier.height(16.dp))
+
+                                    DetailRowItem(label = "Jenis Ternak", value = hewan.jenis)
+                                    Spacer(modifier = Modifier.height(12.dp))
+                                    DetailRowItem(
+                                        label = "Tanggal Lahir",
+                                        value = hewan.tanggalLahir?.take(10)?.ifBlank { "Tidak dicantumkan" }
+                                            ?: "Tidak dicantumkan"
+                                    )
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.height(22.dp))
+
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                OutlinedButton(
+                                    onClick = { showDeleteDialog = true },
+                                    enabled = !uiState.isSubmitting,
+                                    colors = ButtonDefaults.outlinedButtonColors(
+                                        containerColor = CardWhite.copy(alpha = 0.85f),
+                                        contentColor = DangerRed
+                                    ),
+                                    shape = RoundedCornerShape(50),
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(50.dp)
+                                ) {
+                                    if (uiState.isSubmitting) {
+                                        CircularProgressIndicator(
+                                            strokeWidth = 2.dp,
+                                            color = DangerRed,
+                                            modifier = Modifier.size(20.dp)
                                         )
+                                    } else {
+                                        Icon(
+                                            imageVector = Icons.Default.Delete,
+                                            contentDescription = "Hapus",
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(6.dp))
+                                        Text("Hapus", fontWeight = FontWeight.SemiBold)
                                     }
                                 }
 
-                                Spacer(modifier = Modifier.height(18.dp))
-
-                                Text(
-                                    text = "Harga Jual",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = TextMuted
-                                )
-                                Text(
-                                    text = formatRupiah(hewan.harga),
-                                    style = MaterialTheme.typography.headlineMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = WarmOrange
-                                )
-
-                                Spacer(modifier = Modifier.height(16.dp))
-                                HorizontalDivider(color = SoftBackground)
-                                Spacer(modifier = Modifier.height(16.dp))
-
-                                DetailRowItem(label = "Jenis Ternak", value = hewan.jenis)
-                                Spacer(modifier = Modifier.height(12.dp))
-                                DetailRowItem(
-                                    label = "Tanggal Lahir",
-                                    value = hewan.tanggalLahir?.take(10)?.ifBlank { "Tidak dicantumkan" }
-                                        ?: "Tidak dicantumkan"
-                                )
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.height(22.dp))
-
-                        // 2 Tombol Aksi Berdampingan (Outlined Hapus & Solid Oranye Edit)
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            OutlinedButton(
-                                onClick = { showDeleteDialog = true },
-                                enabled = !uiState.isSubmitting,
-                                colors = ButtonDefaults.outlinedButtonColors(contentColor = DangerRed),
-                                shape = RoundedCornerShape(50),
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(50.dp)
-                            ) {
-                                if (uiState.isSubmitting) {
-                                    CircularProgressIndicator(
-                                        strokeWidth = 2.dp,
-                                        color = DangerRed,
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                } else {
+                                Button(
+                                    onClick = { onEditClick(hewan.id) },
+                                    enabled = !uiState.isSubmitting,
+                                    colors = ButtonDefaults.buttonColors(containerColor = WarmOrange),
+                                    shape = RoundedCornerShape(50),
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(50.dp)
+                                ) {
                                     Icon(
-                                        imageVector = Icons.Default.Delete,
-                                        contentDescription = "Hapus",
+                                        imageVector = Icons.Default.Edit,
+                                        contentDescription = "Edit",
                                         modifier = Modifier.size(18.dp)
                                     )
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text("Hapus", fontWeight = FontWeight.SemiBold)
+                                    Text("Edit Data", fontWeight = FontWeight.SemiBold)
                                 }
                             }
 
-                            Button(
-                                onClick = { onEditClick(hewan.id) },
-                                enabled = !uiState.isSubmitting,
-                                colors = ButtonDefaults.buttonColors(containerColor = WarmOrange),
-                                shape = RoundedCornerShape(50),
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(50.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Edit,
-                                    contentDescription = "Edit",
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text("Edit Data", fontWeight = FontWeight.SemiBold)
-                            }
+                            Spacer(modifier = Modifier.height(24.dp))
                         }
-
-                        Spacer(modifier = Modifier.height(24.dp))
                     }
                 }
             }

@@ -152,6 +152,10 @@ class AuthViewModel(
         }
     }
 
+    fun clearError() {
+        _uiState.update { it.copy(errorMessage = null) }
+    }
+
     fun resetState() {
         _uiState.update {
             it.copy(

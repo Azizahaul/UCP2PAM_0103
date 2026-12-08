@@ -85,7 +85,7 @@ fun AppNavigation(
                         onRegisterSuccess = {
                             navController.popBackStack()
                         },
-                        onNavigateToLogin = {
+                        onNavigateBack = {
                             navController.popBackStack()
                         }
                     )
