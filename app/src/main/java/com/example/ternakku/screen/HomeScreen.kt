@@ -1,5 +1,7 @@
+// Menentukan lokasi package (folder) tempat file halaman Utama (HomeScreen) ini disimpan
 package com.example.ternakku.screen
 
+// Mengimpor komponen layout, gambar, daftar gulir (LazyColumn), dan bentuk dari Jetpack Compose
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -21,12 +23,14 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+// Mengimpor ikon Material (Add, Close, Person, Refresh, Search)
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
+// Mengimpor komponen UI Material 3 (AlertDialog, Button, Card, FAB, OutlinedTextField, Scaffold, dll)
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -43,6 +47,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+// Mengimpor fungsi runtime Compose untuk state dan efek samping
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -50,6 +55,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+// Mengimpor utilitas UI, warna, resource, tipografi, dan satuan ukuran
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -58,6 +64,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+// Mengimpor resource drawable, model Hewan, warna tema, serta AuthViewModel & HewanViewModel
 import com.example.ternakku.R
 import com.example.ternakku.data.model.Hewan
 import com.example.ternakku.ui.theme.DangerRed
@@ -71,28 +78,42 @@ import com.example.ternakku.ui.theme.WarmOrange
 import com.example.ternakku.ui.theme.WarmOrangeLight
 import com.example.ternakku.viewmodel.AuthViewModel
 import com.example.ternakku.viewmodel.HewanViewModel
+// Mengimpor NumberFormat dan Locale untuk memformat angka harga menjadi Rupiah (Rp 18.500.000)
 import java.text.NumberFormat
 import java.util.Locale
 
+// Fungsi Composable untuk halaman Utama (Dashboard & Katalog Ternak)
 @Composable
 fun HomeScreen(
+    // ViewModel autentikasi untuk membaca username dan memproses logout
     authViewModel: AuthViewModel,
+    // ViewModel hewan untuk memuat, mencari, dan memfilter daftar ternak
     hewanViewModel: HewanViewModel,
+    // Callback saat kartu hewan diklik (mengirim ID hewan ke halaman Detail)
     onHewanClick: (Int) -> Unit,
+    // Callback saat tombol tambah (+) diklik
     onAddClick: () -> Unit,
+    // Callback saat pengguna berhasil logout
     onLogout: () -> Unit
 ) {
+    // Memantau state daftar hewan, pencarian, filter, dan loading dari HewanViewModel
     val uiState by hewanViewModel.uiState.collectAsState()
+    // Memantau username pengguna yang sedang login dari AuthViewModel
     val username by authViewModel.username.collectAsState()
+    // State lokal untuk menampilkan/menyembunyikan dialog konfirmasi logout
     var showLogoutDialog by remember { mutableStateOf(false) }
 
+    // Menghitung total seluruh hewan ternak
     val totalTernak = uiState.hewanList.size
+    // Menghitung jumlah hewan ternak yang berstatus "tersedia"
     val totalTersedia = uiState.hewanList.count { it.status.equals("tersedia", ignoreCase = true) }
 
+    // Memuat ulang seluruh data hewan dari server setiap kali HomeScreen ditampilkan
     LaunchedEffect(Unit) {
         hewanViewModel.loadAllHewan()
     }
 
+    // Menampilkan dialog konfirmasi keluar akun jika showLogoutDialog bernilai true
     if (showLogoutDialog) {
         AlertDialog(
             onDismissRequest = { showLogoutDialog = false },
@@ -117,6 +138,7 @@ fun HomeScreen(
         )
     }
 
+    // Box utama untuk menumpuk background bg_home di belakang Scaffold
     Box(modifier = Modifier.fillMaxSize()) {
         // Background khusus HomeScreen
         Image(
@@ -126,6 +148,7 @@ fun HomeScreen(
             modifier = Modifier.fillMaxSize()
         )
 
+        // Scaffold transparan dengan FloatingActionButton (+) di kanan bawah
         Scaffold(
             containerColor = Color.Transparent,
             floatingActionButton = {
@@ -142,12 +165,14 @@ fun HomeScreen(
                 }
             }
         ) { innerPadding ->
+            // Column utama penyusun seluruh konten halaman Home
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .statusBarsPadding()
                     .padding(bottom = innerPadding.calculateBottomPadding())
             ) {
+                // Bagian Header: salam pengguna, tombol refresh, tombol keluar, dan kartu ringkasan
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -158,6 +183,7 @@ fun HomeScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         modifier = Modifier.fillMaxWidth()
                     ) {
+                        // Sisi kiri header: ikon profil bulat & sapaan username
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Surface(
                                 shape = CircleShape,
@@ -191,6 +217,7 @@ fun HomeScreen(
                             }
                         }
 
+                        // Sisi kanan header: tombol Refresh data dan tombol Keluar (Logout)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Surface(
                                 shape = CircleShape,
@@ -233,7 +260,7 @@ fun HomeScreen(
 
                     Spacer(modifier = Modifier.height(18.dp))
 
-                    // 2 Kartu Ringkasan Semi-Transparan (Glass)
+                    // 2 Kartu Ringkasan Semi-Transparan (Glass) untuk Total Ternak & Siap Jual
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         modifier = Modifier.fillMaxWidth()
@@ -257,7 +284,7 @@ fun HomeScreen(
 
                 Spacer(modifier = Modifier.height(4.dp))
 
-                // Kolom Pencarian Semi-Transparan
+                // Kolom Pencarian Semi-Transparan untuk mencari nama atau jenis hewan
                 OutlinedTextField(
                     value = uiState.searchQuery,
                     onValueChange = { hewanViewModel.onSearchQueryChange(it) },
@@ -270,6 +297,7 @@ fun HomeScreen(
                         )
                     },
                     trailingIcon = {
+                        // Tampilkan tombol silang untuk menghapus teks pencarian jika sedang tidak kosong
                         if (uiState.searchQuery.isNotEmpty()) {
                             IconButton(onClick = { hewanViewModel.onSearchQueryChange("") }) {
                                 Icon(
@@ -297,7 +325,7 @@ fun HomeScreen(
 
                 Spacer(modifier = Modifier.height(12.dp))
 
-                // Filter Pill Semi-Transparan
+                // Filter Pill Semi-Transparan (Semua, Tersedia, Terjual)
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier
@@ -330,6 +358,7 @@ fun HomeScreen(
 
                 Spacer(modifier = Modifier.height(14.dp))
 
+                // Judul bagian daftar katalog
                 Text(
                     text = "Katalog Ternak",
                     style = MaterialTheme.typography.titleMedium,
@@ -340,6 +369,7 @@ fun HomeScreen(
 
                 Spacer(modifier = Modifier.height(8.dp))
 
+                // Percabangan tampilan daftar: Loading, Error, Kosong, atau LazyColumn daftar hewan
                 when {
                     uiState.isLoading -> {
                         Box(
@@ -402,6 +432,7 @@ fun HomeScreen(
                     }
 
                     else -> {
+                        // Daftar gulir vertikal (LazyColumn) untuk merender kartu setiap hewan secara efisien
                         LazyColumn(
                             contentPadding = PaddingValues(
                                 start = 20.dp,
@@ -429,6 +460,7 @@ fun HomeScreen(
     }
 }
 
+// Komponen kartu ringkasan statistik (Total Ternak / Siap Jual) bergaya semi-transparan
 @Composable
 private fun SummaryStatCard(
     title: String,
@@ -450,6 +482,7 @@ private fun SummaryStatCard(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.padding(14.dp)
         ) {
+            // Ikon indikator lingkaran berwarna
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
@@ -467,6 +500,7 @@ private fun SummaryStatCard(
 
             Spacer(modifier = Modifier.width(10.dp))
 
+            // Teks judul dan angka statistik
             Column {
                 Text(
                     text = title,
@@ -484,12 +518,14 @@ private fun SummaryStatCard(
     }
 }
 
+// Komponen kartu untuk menampilkan satu item hewan di dalam daftar katalog
 @Composable
 private fun HewanItemCard(
     hewan: Hewan,
     onClick: () -> Unit
 ) {
     val isTersedia = hewan.status.equals("tersedia", ignoreCase = true)
+    // Mengambil gambar hewan otomatis berdasarkan jenisnya
     val imageRes = getHewanImageRes(hewan.jenis)
 
     Card(
@@ -514,6 +550,7 @@ private fun HewanItemCard(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.weight(1f)
             ) {
+                // Menampilkan gambar hewan jika ada di drawable, atau kotak huruf inisial jika tidak ada
                 if (imageRes != null) {
                     Image(
                         painter = painterResource(id = imageRes),
@@ -545,6 +582,7 @@ private fun HewanItemCard(
 
                 Spacer(modifier = Modifier.width(14.dp))
 
+                // Menampilkan nama, jenis, dan harga hewan
                 Column {
                     Text(
                         text = hewan.nama,
@@ -570,6 +608,7 @@ private fun HewanItemCard(
 
             Spacer(modifier = Modifier.width(8.dp))
 
+            // Badge status Tersedia / Terjual di sebelah kanan kartu
             Surface(
                 shape = RoundedCornerShape(50),
                 color = if (isTersedia) FarmGreenSoft.copy(alpha = 0.92f) else DangerRedSoft.copy(alpha = 0.92f)
@@ -586,6 +625,7 @@ private fun HewanItemCard(
     }
 }
 
+// Fungsi bantu untuk memetakan nama jenis hewan ke file gambar di res/drawable secara otomatis
 fun getHewanImageRes(jenis: String): Int? {
     return when (jenis.trim().lowercase()) {
         "sapi" -> R.drawable.img_sapi
@@ -596,6 +636,7 @@ fun getHewanImageRes(jenis: String): Int? {
     }
 }
 
+// Fungsi bantu untuk memformat angka integer menjadi format mata uang Rupiah Indonesia (contoh: "Rp 18.500.000")
 fun formatRupiah(nominal: Int): String {
     val formatter = NumberFormat.getNumberInstance(Locale.forLanguageTag("id-ID"))
     return "Rp ${formatter.format(nominal)}"

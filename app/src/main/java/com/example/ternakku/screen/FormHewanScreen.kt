@@ -1,7 +1,11 @@
+// Menentukan lokasi package (folder) tempat file Form Hewan (Tambah & Edit) ini disimpan
 package com.example.ternakku.screen
 
+// Mengimpor DatePickerDialog bawaan Android untuk memilih tanggal lahir dari kalender
 import android.app.DatePickerDialog
+// Mengimpor Toast untuk notifikasi singkat setelah berhasil simpan/edit
 import android.widget.Toast
+// Mengimpor komponen layout, gambar, modifier, dan bentuk dari Jetpack Compose
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -19,10 +23,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+// Mengimpor ikon panah kembali, hapus (Clear), dan kalender (DateRange)
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.DateRange
+// Mengimpor komponen UI Material 3 (Button, Card, FilterChip, OutlinedTextField, TopAppBar, dll)
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -38,6 +44,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+// Mengimpor fungsi runtime Compose untuk manajemen state dan efek samping
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -45,6 +52,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+// Mengimpor utilitas UI, warna, konteks, resource, tipografi, dan opsi keyboard
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -55,31 +63,44 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+// Mengimpor resource drawable, warna tema, dan HewanViewModel
 import com.example.ternakku.R
 import com.example.ternakku.ui.theme.CardWhite
 import com.example.ternakku.ui.theme.WarmOrange
 import com.example.ternakku.viewmodel.HewanViewModel
+// Mengimpor Calendar dan Locale untuk memformat tanggal dari DatePickerDialog
 import java.util.Calendar
 import java.util.Locale
 
+// Mengizinkan penggunaan API Material 3 yang masih bertanda eksperimental (seperti TopAppBar)
 @OptIn(ExperimentalMaterial3Api::class)
+// Fungsi Composable untuk halaman Form Tambah Hewan (hewanId == null) dan Edit Hewan (hewanId != null)
 @Composable
 fun FormHewanScreen(
+    // ID hewan (null jika mode tambah baru, berisi angka ID jika mode edit)
     hewanId: Int? = null,
+    // ViewModel untuk memproses createHewan / updateHewan
     hewanViewModel: HewanViewModel,
+    // Callback untuk kembali ke halaman sebelumnya
     onNavigateBack: () -> Unit
 ) {
+    // Menentukan apakah halaman sedang dalam mode Edit (true) atau Tambah (false)
     val isEditMode = hewanId != null
+    // Memantau uiState dari HewanViewModel
     val uiState by hewanViewModel.uiState.collectAsState()
+    // Mengambil Context Android untuk DatePickerDialog dan Toast
     val context = LocalContext.current
 
+    // State lokal untuk menampung input teks setiap kolom form
     var nama by remember { mutableStateOf("") }
     var jenis by remember { mutableStateOf("") }
     var tanggalLahir by remember { mutableStateOf("") }
     var harga by remember { mutableStateOf("") }
     var status by remember { mutableStateOf("tersedia") }
+    // Penanda agar data lama pada mode Edit hanya diisikan satu kali ke form
     var isFormPopulated by remember { mutableStateOf(false) }
 
+    // Dijalankan saat halaman dibuka: reset status aksi, lalu muat data hewan jika mode Edit, atau bersihkan jika mode Tambah
     LaunchedEffect(hewanId) {
         hewanViewModel.resetActionState()
         if (hewanId != null) {
@@ -90,6 +111,7 @@ fun FormHewanScreen(
         }
     }
 
+    // Dijalankan saat data selectedHewan selesai dimuat pada mode Edit: isi semua kolom form dengan data lama
     LaunchedEffect(uiState.selectedHewan, hewanId) {
         val selected = uiState.selectedHewan
         if (isEditMode && selected != null && selected.id == hewanId && !isFormPopulated) {
@@ -102,6 +124,7 @@ fun FormHewanScreen(
         }
     }
 
+    // Dijalankan saat proses simpan/edit berhasil: tampilkan Toast, reset state, lalu kembali ke halaman sebelumnya
     LaunchedEffect(uiState.isActionSuccess) {
         if (uiState.isActionSuccess) {
             Toast.makeText(
@@ -114,7 +137,9 @@ fun FormHewanScreen(
         }
     }
 
+    // Mengambil tanggal hari ini sebagai default kalender
     val calendar = Calendar.getInstance()
+    // Membuat dialog pemilih tanggal (DatePickerDialog) yang memformat hasil pilihan menjadi YYYY-MM-DD
     val datePickerDialog = remember {
         DatePickerDialog(
             context,
@@ -127,12 +152,14 @@ fun FormHewanScreen(
         )
     }
 
+    // Memilih gambar latar belakang sesuai mode (bg_detail_edit untuk Edit, bg_tambah untuk Tambah)
     val backgroundRes = if (isEditMode) {
         R.drawable.bg_detail_edit
     } else {
         R.drawable.bg_tambah
     }
 
+    // Konfigurasi warna seragam untuk semua kolom input OutlinedTextField
     val fieldColors = OutlinedTextFieldDefaults.colors(
         focusedContainerColor = CardWhite,
         unfocusedContainerColor = CardWhite,
@@ -140,19 +167,23 @@ fun FormHewanScreen(
         unfocusedBorderColor = Color(0xFFE2E8F0)
     )
 
+    // Box utama untuk menumpuk gambar background, overlay putih transparan, dan konten Scaffold
     Box(modifier = Modifier.fillMaxSize()) {
+        // Menampilkan gambar latar belakang
         Image(
             painter = painterResource(id = backgroundRes),
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize()
         )
+        // Lapisan overlay putih 45% agar teks dan kolom form tetap mudah dibaca
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .background(Color.White.copy(alpha = 0.45f))
         )
 
+        // Scaffold dengan TopAppBar transparan
         Scaffold(
             containerColor = Color.Transparent,
             topBar = {
@@ -160,12 +191,14 @@ fun FormHewanScreen(
                     colors = TopAppBarDefaults.topAppBarColors(
                         containerColor = Color.Transparent
                     ),
+                    // Judul berubah otomatis antara "Edit Data Hewan" dan "Tambah Hewan Baru"
                     title = {
                         Text(
                             text = if (isEditMode) "Edit Data Hewan" else "Tambah Hewan Baru",
                             fontWeight = FontWeight.Bold
                         )
                     },
+                    // Tombol panah kembali di kiri atas
                     navigationIcon = {
                         IconButton(onClick = onNavigateBack) {
                             Icon(
@@ -177,6 +210,7 @@ fun FormHewanScreen(
                 )
             }
         ) { innerPadding ->
+            // Jika mode Edit sedang memuat data lama, tampilkan loading indicator
             if (isEditMode && uiState.isLoading && !isFormPopulated) {
                 Box(
                     modifier = Modifier
@@ -187,6 +221,7 @@ fun FormHewanScreen(
                     CircularProgressIndicator()
                 }
             } else {
+                // Konten form yang dapat di-scroll secara vertikal
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
@@ -196,6 +231,7 @@ fun FormHewanScreen(
                 ) {
                     Spacer(modifier = Modifier.height(8.dp))
 
+                    // Menampilkan kartu pesan error jika validasi atau request API gagal
                     if (uiState.errorMessage != null) {
                         Card(
                             modifier = Modifier.fillMaxWidth(),
@@ -214,6 +250,7 @@ fun FormHewanScreen(
                         Spacer(modifier = Modifier.height(16.dp))
                     }
 
+                    // Kolom input Nama Hewan
                     OutlinedTextField(
                         value = nama,
                         onValueChange = { nama = it },
@@ -231,6 +268,7 @@ fun FormHewanScreen(
 
                     Spacer(modifier = Modifier.height(14.dp))
 
+                    // Kolom input Jenis Hewan
                     OutlinedTextField(
                         value = jenis,
                         onValueChange = { jenis = it },
@@ -248,6 +286,7 @@ fun FormHewanScreen(
 
                     Spacer(modifier = Modifier.height(8.dp))
 
+                    // Baris pilihan cepat (FilterChip) untuk mengisi jenis hewan dengan sekali klik
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         modifier = Modifier.fillMaxWidth()
@@ -263,6 +302,7 @@ fun FormHewanScreen(
 
                     Spacer(modifier = Modifier.height(14.dp))
 
+                    // Kolom input Tanggal Lahir (opsional) dengan tombol hapus dan ikon kalender
                     OutlinedTextField(
                         value = tanggalLahir,
                         onValueChange = { tanggalLahir = it },
@@ -273,6 +313,7 @@ fun FormHewanScreen(
                         colors = fieldColors,
                         trailingIcon = {
                             Row {
+                                // Tampilkan tombol silang (Clear) jika tanggal sudah terisi
                                 if (tanggalLahir.isNotEmpty()) {
                                     IconButton(onClick = { tanggalLahir = "" }) {
                                         Icon(
@@ -281,6 +322,7 @@ fun FormHewanScreen(
                                         )
                                     }
                                 }
+                                // Tombol ikon kalender untuk membuka DatePickerDialog
                                 IconButton(onClick = { datePickerDialog.show() }) {
                                     Icon(
                                         imageVector = Icons.Default.DateRange,
@@ -297,6 +339,7 @@ fun FormHewanScreen(
 
                     Spacer(modifier = Modifier.height(14.dp))
 
+                    // Kolom input Harga yang hanya menerima karakter angka (.filter { it.isDigit() })
                     OutlinedTextField(
                         value = harga,
                         onValueChange = { input ->
@@ -317,6 +360,7 @@ fun FormHewanScreen(
 
                     Spacer(modifier = Modifier.height(16.dp))
 
+                    // Judul bagian pilihan Status Ketersediaan
                     Text(
                         text = "Status Ketersediaan",
                         style = MaterialTheme.typography.titleSmall,
@@ -325,6 +369,7 @@ fun FormHewanScreen(
 
                     Spacer(modifier = Modifier.height(8.dp))
 
+                    // Baris FilterChip untuk memilih status "Tersedia" atau "Terjual"
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                         modifier = Modifier.fillMaxWidth()
@@ -343,6 +388,7 @@ fun FormHewanScreen(
 
                     Spacer(modifier = Modifier.height(28.dp))
 
+                    // Tombol Simpan untuk mengirim data ke ViewModel (updateHewan jika Edit, createHewan jika Tambah)
                     Button(
                         onClick = {
                             if (isEditMode && hewanId != null) {
@@ -364,12 +410,14 @@ fun FormHewanScreen(
                                 )
                             }
                         },
+                        // Menonaktifkan tombol saat sedang mengirim data ke server agar tidak dobel klik
                         enabled = !uiState.isSubmitting,
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(50.dp)
                     ) {
+                        // Tampilkan loading berputar saat proses submit berlangsung, atau teks tombol jika tidak
                         if (uiState.isSubmitting) {
                             CircularProgressIndicator(
                                 color = MaterialTheme.colorScheme.onPrimary,

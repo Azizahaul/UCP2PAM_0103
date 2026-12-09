@@ -1,6 +1,9 @@
+// Menentukan lokasi package (folder) tempat file halaman Registrasi ini disimpan
 package com.example.ternakku.screen
 
+// Mengimpor Toast untuk menampilkan pesan keberhasilan pendaftaran
 import android.widget.Toast
+// Mengimpor komponen layout, gambar, scroll, keyboard, dan bentuk dari Jetpack Compose
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -20,11 +23,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+// Mengimpor ikon panah kembali, email, gembok (password), dan orang (username)
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
+// Mengimpor komponen UI Material 3
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -39,6 +44,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+// Mengimpor fungsi runtime Compose untuk state dan efek samping
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -46,6 +52,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+// Mengimpor utilitas UI, warna, konteks, resource, tipografi, dan transformasi password
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -58,6 +65,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+// Mengimpor resource drawable, warna tema, dan AuthViewModel
 import com.example.ternakku.R
 import com.example.ternakku.ui.theme.DangerRed
 import com.example.ternakku.ui.theme.DangerRedSoft
@@ -66,20 +74,28 @@ import com.example.ternakku.ui.theme.TextMuted
 import com.example.ternakku.ui.theme.WarmOrange
 import com.example.ternakku.viewmodel.AuthViewModel
 
+// Fungsi Composable untuk halaman Pendaftaran Akun Baru (Register)
 @Composable
 fun RegisterScreen(
+    // ViewModel autentikasi untuk memproses registrasi dan memantau state loading/error
     authViewModel: AuthViewModel,
+    // Callback navigasi saat registrasi berhasil (kembali ke Login)
     onRegisterSuccess: () -> Unit,
+    // Callback navigasi saat tombol kembali atau "Masuk" ditekan
     onNavigateBack: () -> Unit
 ) {
+    // Memantau state autentikasi dari AuthViewModel
     val authState by authViewModel.uiState.collectAsState()
+    // Mengambil Context Android untuk menampilkan Toast
     val context = LocalContext.current
 
+    // State lokal untuk menampung input username, email, password, dan visibilitas password
     var username by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
 
+    // Dijalankan otomatis saat registrasi berhasil: tampilkan Toast, reset state, lalu kembali ke Login
     LaunchedEffect(authState.isRegisterSuccess) {
         if (authState.isRegisterSuccess) {
             Toast.makeText(
@@ -92,6 +108,7 @@ fun RegisterScreen(
         }
     }
 
+    // Konfigurasi warna semi-transparan untuk semua kolom input teks
     val fieldColors = OutlinedTextFieldDefaults.colors(
         focusedContainerColor = Color.White.copy(alpha = 0.85f),
         unfocusedContainerColor = Color.White.copy(alpha = 0.65f),
@@ -103,6 +120,7 @@ fun RegisterScreen(
         unfocusedLabelColor = TextMuted
     )
 
+    // Scaffold transparan agar gambar background bg_auth terlihat penuh
     Scaffold(containerColor = Color.Transparent) { innerPadding ->
         Box(modifier = Modifier.fillMaxSize()) {
             // Background tetap utuh
@@ -113,7 +131,7 @@ fun RegisterScreen(
                 modifier = Modifier.fillMaxSize()
             )
 
-            // Tombol kembali bulat semi-transparan
+            // Tombol kembali bulat semi-transparan di pojok kiri atas
             Surface(
                 shape = CircleShape,
                 color = Color.White.copy(alpha = 0.78f),
@@ -136,6 +154,7 @@ fun RegisterScreen(
                 }
             }
 
+            // Column utama yang mendorong kartu form ke bagian bawah layar dan bisa di-scroll
             Column(
                 verticalArrangement = Arrangement.Bottom,
                 modifier = Modifier
@@ -144,6 +163,7 @@ fun RegisterScreen(
                     .padding(bottom = innerPadding.calculateBottomPadding())
                     .verticalScroll(rememberScrollState())
             ) {
+                // Ruang kosong di atas agar ilustrasi background tetap terlihat
                 Spacer(modifier = Modifier.height(190.dp))
 
                 // Kartu form putih semi-transparan (glass)
@@ -163,6 +183,7 @@ fun RegisterScreen(
                             .fillMaxWidth()
                             .padding(horizontal = 22.dp, vertical = 24.dp)
                     ) {
+                        // Judul dan subjudul form registrasi
                         Text(
                             text = "Daftar Akun Baru",
                             style = MaterialTheme.typography.headlineSmall,
@@ -178,6 +199,7 @@ fun RegisterScreen(
 
                         Spacer(modifier = Modifier.height(18.dp))
 
+                        // Menampilkan kartu pesan error jika proses registrasi gagal
                         if (authState.errorMessage != null) {
                             Card(
                                 modifier = Modifier.fillMaxWidth(),
@@ -196,6 +218,7 @@ fun RegisterScreen(
                             Spacer(modifier = Modifier.height(14.dp))
                         }
 
+                        // Kolom input Username (otomatis menghapus pesan error saat pengguna mulai mengetik)
                         OutlinedTextField(
                             value = username,
                             onValueChange = {
@@ -223,6 +246,7 @@ fun RegisterScreen(
 
                         Spacer(modifier = Modifier.height(12.dp))
 
+                        // Kolom input Email
                         OutlinedTextField(
                             value = email,
                             onValueChange = {
@@ -250,6 +274,7 @@ fun RegisterScreen(
 
                         Spacer(modifier = Modifier.height(12.dp))
 
+                        // Kolom input Password dengan tombol "Lihat/Sembunyi"
                         OutlinedTextField(
                             value = password,
                             onValueChange = {
@@ -277,6 +302,7 @@ fun RegisterScreen(
                             },
                             singleLine = true,
                             colors = fieldColors,
+                            // Menyembunyikan karakter password menjadi titik-titik jika passwordVisible == false
                             visualTransformation = if (passwordVisible) {
                                 VisualTransformation.None
                             } else {
@@ -292,6 +318,7 @@ fun RegisterScreen(
 
                         Spacer(modifier = Modifier.height(22.dp))
 
+                        // Tombol Daftar untuk mengirim data registrasi ke AuthViewModel
                         Button(
                             onClick = { authViewModel.register(username, email, password) },
                             enabled = !authState.isLoading,
@@ -318,6 +345,7 @@ fun RegisterScreen(
 
                         Spacer(modifier = Modifier.height(16.dp))
 
+                        // Tautan teks di bagian bawah untuk kembali ke halaman Login
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier.align(Alignment.CenterHorizontally)
